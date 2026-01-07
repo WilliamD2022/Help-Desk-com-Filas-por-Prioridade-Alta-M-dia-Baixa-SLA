@@ -1,0 +1,44 @@
+{
+  "vhosts": [{ "name": "/" }],
+  "users": [{ "name": "guest", "password": "guest", "tags": "administrator" }],
+  "permissions": [{ "user": "guest", "vhost": "/", "configure": ".*", "write": ".*", "read": ".*" }],
+  "exchanges": [
+    { "name": "ticket.events.ex", "vhost": "/", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "tickets.priority.ex", "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "tickets.dlq.ex", "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "sla.dlx.ex", "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} }
+  ],
+  "queues": [
+    { "name": "ticket.created.q", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "ticket.assigned.q", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+
+    { "name": "tickets.high.q", "vhost": "/", "durable": true, "auto_delete": false,
+      "arguments": { "x-dead-letter-exchange": "tickets.dlq.ex", "x-dead-letter-routing-key": "tickets.high.dlq" } },
+    { "name": "tickets.medium.q", "vhost": "/", "durable": true, "auto_delete": false,
+      "arguments": { "x-dead-letter-exchange": "tickets.dlq.ex", "x-dead-letter-routing-key": "tickets.medium.dlq" } },
+    { "name": "tickets.low.q", "vhost": "/", "durable": true, "auto_delete": false,
+      "arguments": { "x-dead-letter-exchange": "tickets.dlq.ex", "x-dead-letter-routing-key": "tickets.low.dlq" } },
+
+    { "name": "tickets.high.dlq", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "tickets.medium.dlq", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "tickets.low.dlq", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+
+    { "name": "sla.timer.q", "vhost": "/", "durable": true, "auto_delete": false,
+      "arguments": { "x-dead-letter-exchange": "sla.dlx.ex", "x-dead-letter-routing-key": "sla.alert" } },
+    { "name": "sla.alert.q", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} }
+  ],
+  "bindings": [
+    { "source": "ticket.events.ex", "vhost": "/", "destination": "ticket.created.q", "destination_type": "queue", "routing_key": "ticket.created", "arguments": {} },
+    { "source": "ticket.events.ex", "vhost": "/", "destination": "ticket.assigned.q", "destination_type": "queue", "routing_key": "ticket.assigned", "arguments": {} },
+
+    { "source": "tickets.priority.ex", "vhost": "/", "destination": "tickets.high.q", "destination_type": "queue", "routing_key": "HIGH", "arguments": {} },
+    { "source": "tickets.priority.ex", "vhost": "/", "destination": "tickets.medium.q", "destination_type": "queue", "routing_key": "MEDIUM", "arguments": {} },
+    { "source": "tickets.priority.ex", "vhost": "/", "destination": "tickets.low.q", "destination_type": "queue", "routing_key": "LOW", "arguments": {} },
+
+    { "source": "tickets.dlq.ex", "vhost": "/", "destination": "tickets.high.dlq", "destination_type": "queue", "routing_key": "tickets.high.dlq", "arguments": {} },
+    { "source": "tickets.dlq.ex", "vhost": "/", "destination": "tickets.medium.dlq", "destination_type": "queue", "routing_key": "tickets.medium.dlq", "arguments": {} },
+    { "source": "tickets.dlq.ex", "vhost": "/", "destination": "tickets.low.dlq", "destination_type": "queue", "routing_key": "tickets.low.dlq", "arguments": {} },
+
+    { "source": "sla.dlx.ex", "vhost": "/", "destination": "sla.alert.q", "destination_type": "queue", "routing_key": "sla.alert", "arguments": {} }
+  ]
+}

@@ -1,0 +1,41 @@
+quarkus:
+  http:
+    port: 8081
+  datasource:
+    db-kind: postgresql
+    username: helpdesk
+    password: helpdesk
+    jdbc:
+      url: jdbc:postgresql://localhost:5432/helpdesk
+  hibernate-orm:
+    database:
+      generation: none
+    schema: ticket
+  flyway:
+    schemas: ticket
+    migrate-at-start: true
+  smallrye-openapi:
+    path: /q/openapi
+  smallrye-health:
+    root-path: /q/health
+  micrometer:
+    export:
+      prometheus:
+        path: /q/metrics
+
+mp:
+  messaging:
+    outgoing:
+      ticket-created:
+        connector: smallrye-rabbitmq
+        exchange:
+          name: ticket.events.ex
+          type: topic
+        routing-key: ticket.created
+        content-type: application/json
+    connector:
+      smallrye-rabbitmq:
+        host: localhost
+        port: 5672
+        username: guest
+        password: guest

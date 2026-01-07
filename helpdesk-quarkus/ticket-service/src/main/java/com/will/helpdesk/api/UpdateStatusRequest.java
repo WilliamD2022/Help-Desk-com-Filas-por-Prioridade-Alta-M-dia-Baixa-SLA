@@ -1,4 +1,4 @@
-package com.will.helpdesk.api.dto;
+package com.will.helpdesk.api;
 
 
 import com.will.helpdesk.domain.TicketStatus;

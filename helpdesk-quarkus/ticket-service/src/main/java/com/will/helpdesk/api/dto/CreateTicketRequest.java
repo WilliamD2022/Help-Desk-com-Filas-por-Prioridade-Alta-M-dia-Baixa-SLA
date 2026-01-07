@@ -1,4 +1,4 @@
-package com.will.helpdesk.api;
+package com.will.helpdesk.api.dto;
 
 public record CreateTicketRequest(
         String title,
